@@ -400,7 +400,15 @@ pre {
   color: var(--pb-muted) !important;
 }
 
-.footer a:hover .text-muted,
-.footer a:hover {
+.footer .pb-credit-name,
+.footer .ctfd-credit-name {
+  transition: color 0.15s ease;
+}
+
+.footer .pb-credit:hover .pb-credit-name {
   color: var(--pb-green) !important;
+}
+
+.footer .ctfd-credit:hover .ctfd-credit-name {
+  color: #ffffff !important;
 }
