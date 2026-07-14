@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This theme is based on the CTFd core theme (https://github.com/CTFd/core-beta),
-which is licensed under the Apache License 2.0. The original license is
-preserved in LICENSE-APACHE-2.0-upstream. The MIT license above applies to the
-Point Blank modifications and additions.

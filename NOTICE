@@ -1,0 +1,9 @@
+CTFd-theme-pbctf
+
+This theme is based on the CTFd core theme (https://github.com/CTFd/core-beta),
+which is licensed under the Apache License 2.0. The original license is
+preserved in LICENSE-APACHE-2.0-upstream and continues to apply to the
+upstream portions of this codebase.
+
+The MIT license in LICENSE applies to the Point Blank modifications and
+additions.
