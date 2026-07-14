@@ -385,8 +385,14 @@ pre {
 
 .footer {
   border-top: 1px solid var(--pb-border);
-  padding: 1rem 0;
   background: var(--pb-dark);
+  /* the theme pins the footer at absolute bottom with a fixed 60px height;
+     keep both lines inside it or the page gets a scrollbar */
+  line-height: 1.6;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .footer a,
