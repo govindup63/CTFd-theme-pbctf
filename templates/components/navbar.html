@@ -128,7 +128,7 @@
             </a>
           </li>
 
-          <li class="nav-item">
+          <li class="nav-item pb-secondary">
             <a class="nav-link{{ nav_active(url_for('views.settings')) }}" href="{{ url_for('views.settings') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Settings{% endtrans %}">
                 <i class="fas fa-cogs d-none d-md-inline"></i>
@@ -140,7 +140,7 @@
             </a>
           </li>
 
-          <li class="nav-item">
+          <li class="nav-item pb-secondary">
             <a class="nav-link" href="{{ url_for('auth.logout') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Logout{% endtrans %}">
                 <i class="fas fa-sign-out-alt d-none d-md-inline"></i>
@@ -181,7 +181,7 @@
           </li>
         {% endif %}
 
-        <li class="nav-item dropdown">
+        <li class="nav-item dropdown pb-secondary">
           <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fas fa-language d-none d-md-inline"></i>
             <span class="d-sm-inline d-md-none">
@@ -201,6 +201,12 @@
               {%- endfor %}
             </ul>
           </form>
+        </li>
+
+        {# Signals that the trailing controls are collapsed. Decorative only:
+           the controls themselves stay reachable by tab/touch. #}
+        <li class="nav-item pb-more d-none d-md-block" aria-hidden="true">
+          <span class="pb-more-dots"><i></i><i></i><i></i></span>
         </li>
 
       </ul>

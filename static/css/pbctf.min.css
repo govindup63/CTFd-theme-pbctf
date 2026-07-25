@@ -187,6 +187,92 @@ pre {
   opacity: 1;
 }
 
+/* Collapse-to-essentials
+--------------------------------------------------
+   At rest the bar carries only what a player needs mid-event: identity,
+   primary nav, and the notification bell (hiding an unread badge during a live
+   CTF would be a real regression). Settings / Logout / Language collapse away
+   and slide back in on hover.
+
+   These are the *trailing* items, so the reveal grows rightward into empty
+   space — nothing clickable ever shifts under the cursor. Gated on a real hover
+   pointer, because on touch there is no hover and these must stay reachable. */
+@media (hover: hover) and (pointer: fine) {
+  .navbar .pb-secondary {
+    max-width: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(10px);
+    transition:
+      max-width 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 0.24s ease,
+      transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* stagger so they cascade in rather than snapping as one block */
+  .navbar:hover .pb-secondary,
+  .navbar:focus-within .pb-secondary {
+    max-width: 4rem;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+  .navbar:hover .pb-secondary:nth-last-of-type(3),
+  .navbar:focus-within .pb-secondary:nth-last-of-type(3) {
+    transition-delay: 0.03s;
+  }
+  .navbar:hover .pb-secondary:nth-last-of-type(2),
+  .navbar:focus-within .pb-secondary:nth-last-of-type(2) {
+    transition-delay: 0.06s;
+  }
+  .navbar:hover .pb-secondary:nth-last-of-type(1),
+  .navbar:focus-within .pb-secondary:nth-last-of-type(1) {
+    transition-delay: 0.09s;
+  }
+
+  /* the dots hint at what's hidden, then get out of the way */
+  .pb-more {
+    display: flex !important;
+    align-items: center;
+    padding: 0 0.55rem;
+    max-width: 2.2rem;
+    opacity: 0.5;
+    transition: max-width 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease;
+  }
+
+  .navbar:hover .pb-more,
+  .navbar:focus-within .pb-more {
+    max-width: 0;
+    opacity: 0;
+    padding: 0;
+  }
+
+  .pb-more-dots {
+    display: flex;
+    gap: 3px;
+  }
+
+  .pb-more-dots i {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    color: var(--pb-text);
+    display: block;
+  }
+
+  .navbar:hover .pb-more-dots i {
+    background: var(--pb-green);
+  }
+}
+
+/* no hover to reveal with, and no motion for those who opt out */
+@media (prefers-reduced-motion: reduce) {
+  .navbar .pb-secondary {
+    transition: none;
+  }
+}
+
 /* Scrolled: page content now passes underneath, so the tint firms up for
    legibility. Toggled by pbctf-ui.js. */
 .navbar.pb-nav-scrolled.bg-dark,
@@ -395,20 +481,47 @@ main {
 
 /* Forms
 -------------------------------------------------- */
+/* inputs are glass too — a faint white wash gives them presence on a dark page
+   without turning into opaque slabs */
 .form-control,
-.form-select {
-  background-color: var(--pb-surface);
-  border-color: var(--pb-border);
+.form-select,
+textarea.form-control {
+  background-color: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  border-color: var(--pb-glass-border);
   color: #ffffff;
-  border-radius: 4px;
+  border-radius: 11px;
+  box-shadow: var(--pb-glass-rim);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.form-control:hover:not(:focus),
+.form-select:hover:not(:focus) {
+  background-color: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .form-control:focus,
 .form-select:focus {
-  background-color: var(--pb-surface);
+  background-color: rgba(255, 255, 255, 0.075);
   border-color: var(--pb-green);
   color: #ffffff;
-  box-shadow: 0 0 0 0.15rem rgba(55, 255, 0, 0.2);
+  box-shadow: 0 0 0 0.18rem rgba(55, 255, 0, 0.18), var(--pb-glass-rim);
+}
+
+.input-group-text {
+  background-color: rgba(255, 255, 255, 0.045);
+  border-color: var(--pb-glass-border);
+  color: var(--pb-text);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .form-control,
+  .form-select,
+  textarea.form-control {
+    background-color: var(--pb-surface);
+  }
 }
 
 .form-control::placeholder {
@@ -657,11 +770,32 @@ main {
   --bs-nav-link-hover-color: var(--pb-text);
 }
 
+/* Settings-style pill nav. A solid neon slab for the active tab shouts over the
+   form it belongs to, so use the same restrained green glass pill as the navbar. */
 .nav-pills {
-  --bs-nav-pills-link-active-bg: var(--pb-green);
-  --bs-nav-pills-link-active-color: var(--pb-dark);
+  --bs-nav-pills-link-active-bg: rgba(55, 255, 0, 0.11);
+  --bs-nav-pills-link-active-color: var(--pb-green);
+  --bs-nav-pills-border-radius: 11px;
   --bs-nav-link-color: var(--pb-text);
-  --bs-nav-link-hover-color: var(--pb-green);
+  --bs-nav-link-hover-color: #ffffff;
+}
+
+.nav-pills .nav-link {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.nav-pills .nav-link:hover:not(.active) {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.nav-pills .nav-link.active {
+  border-color: rgba(55, 255, 0, 0.34);
+  font-weight: 600;
+  -webkit-backdrop-filter: var(--pb-glass-blur);
+  backdrop-filter: var(--pb-glass-blur);
+  box-shadow: var(--pb-glass-rim);
 }
 
 /* Tables
