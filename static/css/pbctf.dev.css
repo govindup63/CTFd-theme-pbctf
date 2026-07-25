@@ -263,6 +263,25 @@ pre {
   .modal-backdrop.show { background-color: rgba(0, 0, 0, 0.6); }
 }
 
+/* Toast (notifications) — plain glass panel */
+.toast {
+  --bs-toast-bg: rgba(12, 18, 14, 0.66);
+  --bs-toast-border-color: var(--pb-glass-border);
+  --bs-toast-color: var(--pb-text);
+  --bs-toast-header-bg: transparent;
+  --bs-toast-header-color: #ffffff;
+  --bs-toast-header-border-color: var(--pb-glass-border);
+  -webkit-backdrop-filter: var(--pb-glass-blur);
+  backdrop-filter: var(--pb-glass-blur);
+  border-radius: 12px;
+  box-shadow: var(--pb-glass-shadow), var(--pb-glass-rim);
+}
+
+.toast-header strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
 .dropdown-menu {
   --bs-dropdown-bg: var(--pb-card);
   --bs-dropdown-border-color: var(--pb-border);
