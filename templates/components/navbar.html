@@ -11,9 +11,9 @@
       {% else %}
         <img
             class="img-responsive"
-            src="{{ url_for('views.themes', path='img/mark.png') }}"
+            src="{{ url_for('views.themes', path='img/wordmark.png') }}"
             alt="{{ Configs.ctf_name }}"
-            height="22"
+            height="26"
         >
       {% endif %}
     </a>
@@ -26,10 +26,13 @@
     </button>
 
     <div class="collapse navbar-collapse" id="base-navbars">
+      {% macro nav_active(route) -%}
+        {%- if request.path == route or request.path.startswith(route ~ '/') %} active{% endif -%}
+      {%- endmacro %}
       <ul class="navbar-nav me-auto">
         {% for page in Plugins.user_menu_pages %}
           <li class="nav-item">
-            <a class="nav-link" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
+            <a class="nav-link{{ nav_active(page.route) }}" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
               {{ page.title }}
             </a>
           </li>
@@ -37,14 +40,14 @@
 
         {% if Configs.account_visibility != 'admins' %}
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('users.listing') }}">
+            <a class="nav-link{{ nav_active(url_for('users.listing')) }}" href="{{ url_for('users.listing') }}">
               {% trans %}Users{% endtrans %}
             </a>
           </li>
 
           {% if Configs.user_mode == 'teams' %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('teams.listing') }}">
+              <a class="nav-link{{ nav_active(url_for('teams.listing')) }}" href="{{ url_for('teams.listing') }}">
                 {% trans %}Teams{% endtrans %}
               </a>
             </li>
@@ -53,14 +56,14 @@
 
         {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('scoreboard.listing') }}">
+            <a class="nav-link{{ nav_active(url_for('scoreboard.listing')) }}" href="{{ url_for('scoreboard.listing') }}">
               {% trans %}Scoreboard{% endtrans %}
             </a>
           </li>
         {% endif %}
 
         <li class="nav-item">
-          <a class="nav-link" href="{{ url_for('challenges.listing') }}">
+          <a class="nav-link{{ nav_active(url_for('challenges.listing')) }}" href="{{ url_for('challenges.listing') }}">
             {% trans %}Challenges{% endtrans %}
           </a>
         </li>
@@ -86,7 +89,7 @@
           {% endif %}
 
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('views.notifications') }}">
+            <a class="nav-link{{ nav_active(url_for('views.notifications')) }}" href="{{ url_for('views.notifications') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Notifications{% endtrans %}">
                 <i class="fas fa-bell d-none d-md-inline d-lg-none"></i>
               </span>
@@ -100,7 +103,7 @@
 
           {% if Configs.user_mode == "teams" %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('teams.private') }}">
+              <a class="nav-link{{ nav_active(url_for('teams.private')) }}" href="{{ url_for('teams.private') }}">
                 <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Team{% endtrans %}">
                   <i class="fas fa-users d-none d-md-inline d-lg-none"></i>
                 </span>
@@ -113,7 +116,7 @@
           {% endif %}
 
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('users.private') }}">
+            <a class="nav-link{{ nav_active(url_for('users.private')) }}" href="{{ url_for('users.private') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Profile{% endtrans %}">
                 <i class="fas fa-user-circle d-none d-md-inline d-lg-none"></i>
               </span>
@@ -125,7 +128,7 @@
           </li>
 
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('views.settings') }}">
+            <a class="nav-link{{ nav_active(url_for('views.settings')) }}" href="{{ url_for('views.settings') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Settings{% endtrans %}">
                 <i class="fas fa-cogs d-none d-md-inline d-lg-none"></i>
               </span>

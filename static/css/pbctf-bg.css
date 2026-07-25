@@ -1,0 +1,64 @@
+/* PBCTF 5.0 — animated dithered background (landing page).
+   Companion to pbctf-bg.js. Loaded only on the index route via base.html. */
+
+:root {
+  --pb-bg:   #060a09;   /* near-black, faint green cast */
+  --pb-glow: #39ff14;   /* PBCTF phosphor green         */
+  --pb-cell: 10px;      /* LED pixel size               */
+}
+
+/* The canvas sits behind everything, and never eats clicks. z-index:-1
+   (behind body content, above the html root background) is what lets the
+   glass cards' backdrop-filter actually sample the field: content stays in
+   the root stacking context instead of being isolated by a z-index:1 layer. */
+#pb-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--pb-bg);
+}
+#pb-bg canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+}
+
+/* LED grid gaps + vignette + scanlines: cheap CSS, no JS cost */
+#pb-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to right,  var(--pb-bg) 0 1px, transparent 1px var(--pb-cell)),
+    repeating-linear-gradient(to bottom, var(--pb-bg) 0 1px, transparent 1px var(--pb-cell)),
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 1px, transparent 1px 3px),
+    radial-gradient(54% 48% at 50% 42%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.34) 58%, transparent 100%),
+    radial-gradient(120% 90% at 50% 45%, transparent 34%, rgba(0,0,0,.62) 100%);
+}
+
+/* Dark base on the root element; body must stay transparent so the
+   z-index:-1 canvas shows through it (an opaque body would hide it). */
+html { background: var(--pb-bg) !important; }
+body { background: transparent !important; }
+
+.navbar, nav.navbar, #navbar {
+  background: rgba(6,10,9,.62) !important;
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  border-bottom: 1px solid rgba(57,255,20,.14) !important;
+}
+main, .jumbotron, .container, footer, .footer {
+  background: transparent !important;
+}
+
+/* the hero text needs to survive on top of a moving field */
+main h1, main h3, main h4, .jumbotron h1, .jumbotron h3, .jumbotron h4 {
+  text-shadow: 0 2px 24px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.9);
+}
+
+@media (max-width: 768px) { :root { --pb-cell: 12px; } }
+@media (prefers-reduced-motion: reduce) { #pb-bg canvas { opacity: .8; } }
