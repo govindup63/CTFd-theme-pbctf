@@ -228,15 +228,15 @@
      start/end dates the countdown removes itself rather than showing zeros.
      --------------------------------------------------------------------- */
   function initHero() {
-    var root = document.getElementById("pb-countdown");
-    var spec = document.getElementById("pb-spec");
-    if (!root && !spec) return;
+    var timerEl = document.getElementById("pb-tminus");
+    var rowsEl = document.getElementById("pb-term-rows");
+    if (!timerEl && !rowsEl) return;
 
     var cfg = window.init || {};
     var start = cfg.start ? Number(cfg.start) * 1000 : null;
     var end = cfg.end ? Number(cfg.end) * 1000 : null;
-    if (start && !isFinite(start)) start = null;
-    if (end && !isFinite(end)) end = null;
+    if (!start || !isFinite(start)) start = null;
+    if (!end || !isFinite(end)) end = null;
 
     function pad(n) {
       return (n < 10 ? "0" : "") + n;
@@ -251,108 +251,73 @@
       return { key: "none", target: null, label: null };
     }
 
-    /* --- spec strip ------------------------------------------------------ */
-    if (spec) {
+    /* --- terminal readout ------------------------------------------------ */
+    if (rowsEl) {
       var p = phase();
-      var statusText =
-        p.key === "pre"
-          ? "Registration open"
-          : p.key === "live"
-          ? "Live now"
-          : p.key === "over"
-          ? "Ended"
-          : "Registration open";
+      var status =
+        p.key === "live" ? "live now"
+        : p.key === "over" ? "ended"
+        : "registration open";
 
-      var rows = [
-        { label: "Status", value: statusText, live: p.key === "live" },
-      ];
+      var rows = [{ k: "status", v: status, live: p.key === "live" }];
 
       if (start) {
         rows.push({
-          label: "Starts",
-          value: new Date(start).toLocaleString(undefined, {
-            day: "numeric",
-            month: "short",
-            hour: "2-digit",
-            minute: "2-digit",
+          k: "starts",
+          v: new Date(start).toLocaleString(undefined, {
+            day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
           }),
         });
       }
-
+      if (end && start) {
+        var hrs = Math.round((end - start) / 3600000);
+        rows.push({ k: "window", v: hrs + "h" });
+      }
       if (cfg.userMode) {
-        rows.push({ label: "Mode", value: cfg.userMode === "teams" ? "Teams" : "Solo" });
+        rows.push({ k: "mode", v: cfg.userMode === "teams" ? "teams" : "solo" });
       }
 
-      spec.innerHTML = rows
+      rowsEl.innerHTML = rows
         .map(function (r) {
           return (
-            '<div class="pb-spec-item"><span>' +
-            r.label +
-            '</span><b class="' +
-            (r.live ? "is-live" : "") +
-            '">' +
-            r.value +
-            "</b></div>"
+            "<dt>" + r.k + "</dt><dd class=\"" + (r.live ? "is-live" : "") + "\">" + r.v + "</dd>"
           );
         })
         .join("");
-      spec.hidden = false;
     }
 
-    /* --- countdown ------------------------------------------------------- */
-    if (!root) return;
+    /* --- T-minus --------------------------------------------------------- */
+    if (!timerEl) return;
 
-    var p0 = phase();
-    if (!p0.target) {
-      root.remove();
+    if (!phase().target) {
+      timerEl.remove();
       return;
     }
 
-    var labelEl = root.querySelector(".pb-countdown-label");
-    var clockEl = root.querySelector(".pb-countdown-clock");
-    var UNITS = [
-      ["Days", 86400000],
-      ["Hrs", 3600000],
-      ["Min", 60000],
-      ["Sec", 1000],
-    ];
-
-    clockEl.innerHTML = UNITS.map(function (u, i) {
-      return (
-        (i ? '<div class="pb-countdown-sep">:</div>' : "") +
-        '<div class="pb-countdown-unit"><b data-u="' +
-        u[0] +
-        '">--</b><span>' +
-        u[0].toUpperCase() +
-        "</span></div>"
-      );
-    }).join("");
-
-    var cells = {};
-    UNITS.forEach(function (u) {
-      cells[u[0]] = clockEl.querySelector('[data-u="' + u[0] + '"]');
-    });
-
+    var labelEl = timerEl.querySelector(".pb-tminus-label");
+    var valueEl = timerEl.querySelector(".pb-tminus-value");
+    var UNITS = [["d", 86400000], ["h", 3600000], ["m", 60000], ["s", 1000]];
     var timer = null;
+
     function tick() {
       var cur = phase();
       if (!cur.target) {
         labelEl.textContent = cur.label || "";
-        clockEl.hidden = true;
+        valueEl.textContent = "";
         if (timer) clearInterval(timer);
         return;
       }
       labelEl.textContent = cur.label;
       var remaining = Math.max(0, cur.target - Date.now());
-      UNITS.forEach(function (u) {
+      valueEl.innerHTML = UNITS.map(function (u) {
         var v = Math.floor(remaining / u[1]);
         remaining -= v * u[1];
-        cells[u[0]].textContent = pad(v);
-      });
+        return pad(v) + '<span class="u">' + u[0] + "</span>";
+      }).join("");
     }
 
     tick();
-    root.hidden = false;
+    timerEl.hidden = false;
     timer = setInterval(tick, 1000);
   }
 

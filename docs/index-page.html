@@ -2,29 +2,38 @@
 Paste into: Admin Panel > Pages > index, and set the page Format to "HTML".
 Lines are deliberately not indented: with Format set to Markdown, any line
 indented 4+ spaces renders as a code block instead of markup.
-Styling lives in the theme (.pb-hero-* in pbctf.css). The countdown and spec
-strip are filled in by pbctf-ui.js from CTFd's own start/end/user-mode config —
-leave them empty here. The countdown removes itself if no dates are set. -->
+Styling lives in the theme (.pb-hero-* / .pb-term-* in pbctf.css). The T-minus
+timer and the terminal rows are filled by pbctf-ui.js from CTFd's own
+start/end/user-mode config — leave them empty here. The timer removes itself
+when no event dates are configured. -->
 <section class="pb-hero">
 <div class="pb-hero-panel">
 <img class="pb-hero-mark" src="/themes/pbctf/static/img/hero.png" alt="PBCTF 5.0" width="784" height="340" />
+<div class="pb-hero-rule"></div>
 <p class="pb-hero-cmd">A Capture the Flag competition by <a href="https://www.pointblank.club" target="_blank" rel="noopener">Point Blank</a><i class="pb-hero-caret"></i></p>
-<div class="pb-countdown" id="pb-countdown" hidden><p class="pb-countdown-label">Starts in</p><div class="pb-countdown-clock"></div></div>
-<div class="pb-spec" id="pb-spec" hidden></div>
+<div class="pb-tminus" id="pb-tminus" hidden><span class="pb-tminus-label">Starts in</span><div class="pb-tminus-value"></div></div>
 <div class="pb-hero-actions">
 <a class="pb-hero-btn pb-hero-btn-primary" href="/register">Register</a>
 <a class="pb-hero-btn pb-hero-btn-ghost" href="/login">Log in</a>
 </div>
 <p class="pb-hero-terms">By taking part you agree to the <a href="/terms">Terms and Conditions</a>.</p>
-</div>
 <div class="pb-hero-social">
-<p class="pb-hero-social-label">Find us here</p>
+<p class="pb-hero-social-label">Find us</p>
 <div class="pb-hero-social-links">
-<a href="https://instagram.com/pointblank_club_" target="_blank" rel="noopener"><i class="fab fa-instagram"></i><span>Instagram</span></a>
-<a href="https://x.com/pointblank_club" target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i><span>X</span></a>
-<a href="https://github.com/pointblank-club" target="_blank" rel="noopener"><i class="fab fa-github"></i><span>GitHub</span></a>
-<a href="https://linkedin.com/company/pointblank-club" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i><span>LinkedIn</span></a>
-<a href="https://www.pointblank.club" target="_blank" rel="noopener"><i class="fas fa-globe"></i><span>Website</span></a>
+<a href="https://instagram.com/pointblank_club_" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i><span>Instagram</span></a>
+<a href="https://x.com/pointblank_club" target="_blank" rel="noopener" title="X"><i class="fab fa-x-twitter"></i><span>X</span></a>
+<a href="https://github.com/pointblank-club" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i><span>GitHub</span></a>
+<a href="https://linkedin.com/company/pointblank-club" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin"></i><span>LinkedIn</span></a>
+<a href="https://www.pointblank.club" target="_blank" rel="noopener" title="Website"><i class="fas fa-globe"></i><span>Website</span></a>
+</div>
+</div>
+</div>
+<div class="pb-term">
+<div class="pb-term-bar"><i></i><i></i><i></i><span>pbctf@pointblank: ~</span></div>
+<div class="pb-term-body">
+<div class="pb-term-cmd">./status --event</div>
+<dl class="pb-term-rows" id="pb-term-rows"></dl>
+<div class="pb-term-cmd"><i class="pb-hero-caret"></i></div>
 </div>
 </div>
 </section>
