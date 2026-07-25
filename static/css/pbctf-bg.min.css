@@ -7,11 +7,14 @@
   --pb-cell: 10px;      /* LED pixel size               */
 }
 
-/* the canvas sits behind everything, and never eats clicks */
+/* The canvas sits behind everything, and never eats clicks. z-index:-1
+   (behind body content, above the html root background) is what lets the
+   glass cards' backdrop-filter actually sample the field: content stays in
+   the root stacking context instead of being isolated by a z-index:1 layer. */
 #pb-bg {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
   background: var(--pb-bg);
@@ -37,13 +40,10 @@
     radial-gradient(120% 90% at 50% 45%, transparent 34%, rgba(0,0,0,.62) 100%);
 }
 
-/* let the background show through CTFd's chrome */
-html, body { background: var(--pb-bg) !important; }
-
-/* keep content above the canvas, but leave the sticky footer's absolute
-   positioning alone (it already paints above the canvas by DOM order, and
-   forcing position:relative on it reintroduces a page scrollbar) */
-body > *:not(#pb-bg):not(.footer) { position: relative; z-index: 1; }
+/* Dark base on the root element; body must stay transparent so the
+   z-index:-1 canvas shows through it (an opaque body would hide it). */
+html { background: var(--pb-bg) !important; }
+body { background: transparent !important; }
 
 .navbar, nav.navbar, #navbar {
   background: rgba(6,10,9,.62) !important;
