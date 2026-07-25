@@ -8,8 +8,8 @@
   --pb-void: #03040a;   /* base: indigo-black, never pure black */
   --pb-glow: #39ff14;   /* brand phosphor — logo and links only  */
   --pb-cell: 10px;      /* LED pixel size                        */
-  --pb-field-opacity: 0.26;   /* overall dusk intensity — lower = subtler */
-  --pb-bloom-opacity: 0.16;
+  --pb-field-opacity: 0.33;   /* overall dusk intensity — lower = subtler */
+  --pb-bloom-opacity: 0.21;
 }
 
 #pb-bg {

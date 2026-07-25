@@ -286,8 +286,19 @@ main {
   border-radius: 10px;
 }
 
-.navbar-toggler:focus {
-  box-shadow: 0 0 0 3px rgba(55, 255, 0, 0.22);
+/* the browser's default focus ring is blue, which reads as a foreign element in
+   this palette — keep keyboard focus obvious but on-brand */
+.navbar-toggler:focus,
+.navbar .nav-link:focus-visible,
+.navbar .dropdown-toggle:focus-visible,
+.navbar-brand:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(55, 255, 0, 0.28);
+}
+
+.navbar .dropdown-toggle:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
 }
 
 /* opaque fallback so the header never becomes unreadable */
@@ -569,20 +580,69 @@ main {
   font-weight: 600;
 }
 
+/* Dropdown — glass panel. Kept a fairly firm tint on purpose: this menu holds
+   25 language names and hangs past the navbar, so legibility wins over
+   transparency. */
 .dropdown-menu {
-  --bs-dropdown-bg: var(--pb-card);
-  --bs-dropdown-border-color: var(--pb-border);
+  --bs-dropdown-bg: rgba(12, 18, 14, 0.82);
+  --bs-dropdown-border-color: var(--pb-glass-border);
   --bs-dropdown-color: var(--pb-text);
   --bs-dropdown-link-color: var(--pb-text);
-  --bs-dropdown-link-hover-color: var(--pb-green);
-  --bs-dropdown-link-hover-bg: var(--pb-surface);
-  --bs-dropdown-link-active-color: var(--pb-dark);
-  --bs-dropdown-link-active-bg: var(--pb-green);
+  --bs-dropdown-link-hover-color: #ffffff;
+  --bs-dropdown-link-hover-bg: rgba(255, 255, 255, 0.07);
+  --bs-dropdown-link-active-color: var(--pb-green);
+  --bs-dropdown-link-active-bg: rgba(55, 255, 0, 0.1);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-radius: 16px;
+  padding: 0.4rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), var(--pb-glass-rim);
+  /* a 25-item list must not run off the viewport */
+  max-height: min(70vh, 30rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.dropdown-item.bg-primary {
-  background-color: var(--pb-green) !important;
-  color: var(--pb-dark) !important;
+.dropdown-item {
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+/* CTFd marks the current language with .bg-primary.text-white, which reads as a
+   solid neon slab. Same subtle green pill as the active nav item instead. */
+.dropdown-item.bg-primary,
+.dropdown-item.bg-primary.text-white {
+  background-color: rgba(55, 255, 0, 0.1) !important;
+  color: var(--pb-green) !important;
+  font-weight: 600;
+}
+
+.dropdown-item.bg-primary:hover,
+.dropdown-item.bg-primary.text-white:hover {
+  background-color: rgba(55, 255, 0, 0.16) !important;
+  color: var(--pb-green) !important;
+}
+
+/* slim scrollbar so the long list doesn't get a chunky native bar */
+.dropdown-menu::-webkit-scrollbar {
+  width: 8px;
+}
+.dropdown-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dropdown-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+}
+.dropdown-menu::-webkit-scrollbar-thumb:hover {
+  background: rgba(55, 255, 0, 0.4);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dropdown-menu {
+    --bs-dropdown-bg: var(--pb-card);
+  }
 }
 
 /* Tabs (challenge modal)
