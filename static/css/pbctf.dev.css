@@ -53,6 +53,15 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Fallback for engines without scrollbar-gutter (Safari < 16): always render the
+   scrollbar so its width is constant. Same goal — the brand must not move
+   between a page that scrolls and one that doesn't. */
+@supports not (scrollbar-gutter: stable) {
+  html {
+    overflow-y: scroll;
+  }
+}
+
 ::selection {
   background: var(--pb-green);
   color: var(--pb-dark);
@@ -175,7 +184,29 @@ pre {
 }
 
 /* Account menu
--------------------------------------------------- */
+--------------------------------------------------
+   Only four short rows, so it can be far more transparent than the language
+   list (which trades glass for legibility across 25 names).
+
+   Note: this menu is a descendant of the navbar, and the navbar's own
+   backdrop-filter makes it a backdrop root — a child's blur can only sample the
+   navbar's box, not the page below it. So the glass read here comes from
+   translucency, rim and shadow rather than from blur. */
+.pb-account .dropdown-menu {
+  --bs-dropdown-bg: rgba(11, 16, 13, 0.58);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 48px rgba(0, 0, 0, 0.55);
+  min-width: 11.5rem;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pb-account .dropdown-menu {
+    --bs-dropdown-bg: var(--pb-card);
+  }
+}
+
 .pb-account .dropdown-toggle::after {
   display: none; /* the avatar is the affordance; a caret adds noise */
 }
@@ -260,11 +291,13 @@ main {
   background-color: rgba(55, 255, 0, 0.09);
 }
 
-/* a small, confident mark reads better in a slim bar than a large one */
+/* a small, confident mark reads better in a slim bar than a large one.
+   Dimensions are fixed rather than auto so the mark reserves its exact box
+   before the image decodes — no reflow on page load. */
 .navbar-brand img {
   display: block;
   height: 17px;
-  width: auto;
+  width: 90px;
 }
 
 .navbar-brand {
@@ -319,6 +352,201 @@ main {
   .navbar.bg-dark,
   .navbar.navbar-dark {
     background: rgba(10, 14, 12, 0.94) !important;
+  }
+}
+
+/* Landing hero
+--------------------------------------------------
+   Standard hero order: identity -> what it is -> primary action -> fine print,
+   with social links demoted below the fold of attention. The content sits on a
+   glass panel because the dusk field is at its busiest exactly where the copy
+   lands, and unprotected text over it was hard to read. */
+.pb-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.75rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 1rem 3.5rem;
+  min-height: calc(100vh - 12rem);
+  justify-content: center;
+}
+
+.pb-hero-panel {
+  width: 100%;
+  max-width: 40rem;
+  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem);
+  text-align: center;
+  background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.05),
+      rgba(255, 255, 255, 0.012) 45%,
+      rgba(0, 0, 0, 0.05)
+    ),
+    rgba(11, 16, 13, 0.5);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid var(--pb-glass-border);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+.pb-hero-mark {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* the one line that says what this is — sized as a subhead, not a heading */
+.pb-hero-tagline {
+  margin: 1.75rem auto 0;
+  max-width: 26rem;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  line-height: 1.5;
+  color: var(--pb-text);
+}
+
+.pb-hero-tagline a {
+  color: var(--pb-green);
+  font-weight: 600;
+}
+
+/* one dominant action, one quiet alternative — the old version made both of
+   these plain text links, which left the page without a primary action */
+.pb-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.pb-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 9.5rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 13px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none !important;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.pb-hero-btn-primary {
+  background: var(--pb-green);
+  color: var(--pb-dark) !important;
+  border-color: var(--pb-green);
+  box-shadow: 0 8px 24px rgba(55, 255, 0, 0.18);
+}
+
+.pb-hero-btn-primary:hover {
+  background: var(--pb-green-dim);
+  border-color: var(--pb-green-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(55, 255, 0, 0.26);
+}
+
+.pb-hero-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff !important;
+  border-color: var(--pb-glass-border);
+}
+
+.pb-hero-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.pb-hero-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(55, 255, 0, 0.35);
+}
+
+.pb-hero-terms {
+  margin: 1.5rem 0 0;
+  font-size: 0.82rem;
+  color: var(--pb-muted);
+}
+
+.pb-hero-terms a {
+  color: var(--pb-muted);
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+.pb-hero-terms a:hover {
+  color: var(--pb-green);
+}
+
+/* Socials are wayfinding, not the point of the page: below the panel, smaller,
+   muted until hovered. */
+.pb-hero-social {
+  text-align: center;
+}
+
+.pb-hero-social-label {
+  margin: 0 0 1rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--pb-muted);
+}
+
+.pb-hero-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.pb-hero-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 11px;
+  color: var(--pb-muted) !important;
+  font-size: 0.86rem;
+  text-decoration: none !important;
+  border: 1px solid transparent;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.pb-hero-social-links a:hover {
+  color: var(--pb-green) !important;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--pb-glass-border);
+}
+
+.pb-hero-social-links i {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 480px) {
+  /* labels would wrap to two lines per item on narrow phones */
+  .pb-hero-social-links span {
+    display: none;
+  }
+  .pb-hero-social-links a {
+    padding: 0.6rem 0.75rem;
+  }
+  .pb-hero-social-links i {
+    font-size: 1.2rem;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pb-hero-panel {
+    background: rgba(11, 16, 13, 0.92);
   }
 }
 
