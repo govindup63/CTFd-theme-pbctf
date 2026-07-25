@@ -45,6 +45,23 @@
   --bs-code-color: var(--pb-green);
 }
 
+/* Reserve the scrollbar gutter on every page. Without it, navigating between a
+   page that scrolls and one that doesn't changes the viewport width, which
+   re-centers the navbar's .container and makes the brand appear to jump a few
+   pixels sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Fallback for engines without scrollbar-gutter (Safari < 16): always render the
+   scrollbar so its width is constant. Same goal — the brand must not move
+   between a page that scrolls and one that doesn't. */
+@supports not (scrollbar-gutter: stable) {
+  html {
+    overflow-y: scroll;
+  }
+}
+
 ::selection {
   background: var(--pb-green);
   color: var(--pb-dark);
@@ -85,12 +102,164 @@ pre {
   padding: 0.75rem;
 }
 
-/* Navbar
--------------------------------------------------- */
-.navbar.bg-dark {
-  background-color: rgba(13, 13, 13, 0.92) !important;
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--pb-border);
+/* Navbar — Liquid Glass navigation layer
+--------------------------------------------------
+   Apple's guidance is that glass belongs on the navigation layer, so this is
+   where the material is pushed hardest. Built from its three parts:
+     illumination — low-opacity dark tint + a top-down sheen gradient
+     highlight    — 1px specular rim on the top edge (what reads as "glass")
+     shadow       — outer lift + grounded bottom edge for separation
+   This is the single source of truth for navbar chrome. Do not re-declare
+   .navbar backgrounds in pbctf-bg.css: `.navbar.bg-dark` (0-2-0) silently
+   outranks `.navbar` (0-1-0) and the two rules fight over opacity. */
+.navbar.bg-dark,
+.navbar.navbar-dark {
+  /* Resting state is deliberately quiet; it wakes up on hover. Only the
+     material and vertical padding animate — horizontal geometry is frozen so
+     the brand and nav links never slide under the cursor mid-click. */
+  background-color: rgba(10, 14, 12, 0.3) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 6px 22px rgba(0, 0, 0, 0.32);
+  /* floats off the edges instead of spanning them (capsule, not a band) */
+  margin: 0.6rem 0.9rem;
+  --bs-navbar-padding-y: 0.22rem;
+  transition:
+    background-color 0.28s ease,
+    backdrop-filter 0.28s ease,
+    -webkit-backdrop-filter 0.28s ease,
+    box-shadow 0.28s ease,
+    border-color 0.28s ease,
+    padding 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Sheen layer: a static top-down gloss plus a specular highlight that tracks
+   the cursor, which is how the real material behaves ("highlights cast and move
+   across surfaces"). Lives on a pseudo-element so it can fade independently
+   without interpolating gradients. */
+.navbar.bg-dark::before,
+.navbar.navbar-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      260px circle at var(--pb-nav-mx, 50%) -20%,
+      rgba(255, 255, 255, 0.1),
+      transparent 70%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.012) 45%,
+      rgba(0, 0, 0, 0.05) 100%
+    );
+  opacity: 0.55;
+  transition: opacity 0.28s ease;
+}
+
+/* keep bar content above the sheen */
+.navbar > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Navigation is a landmark: its geometry never changes on hover. The only
+   response is the material warming very slightly, which is feedback that the
+   surface is live — not choreography. Per-item pills do the real work of
+   showing what is hoverable. */
+.navbar.bg-dark:hover::before,
+.navbar.navbar-dark:hover::before,
+.navbar.bg-dark:focus-within::before,
+.navbar.navbar-dark:focus-within::before {
+  opacity: 0.85;
+}
+
+/* Account menu
+--------------------------------------------------
+   Only four short rows, so it can be far more transparent than the language
+   list (which trades glass for legibility across 25 names).
+
+   Note: this menu is a descendant of the navbar, and the navbar's own
+   backdrop-filter makes it a backdrop root — a child's blur can only sample the
+   navbar's box, not the page below it. So the glass read here comes from
+   translucency, rim and shadow rather than from blur. */
+.pb-account .dropdown-menu {
+  --bs-dropdown-bg: rgba(11, 16, 13, 0.58);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 48px rgba(0, 0, 0, 0.55);
+  min-width: 11.5rem;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pb-account .dropdown-menu {
+    --bs-dropdown-bg: var(--pb-card);
+  }
+}
+
+.pb-account .dropdown-toggle::after {
+  display: none; /* the avatar is the affordance; a caret adds noise */
+}
+
+.pb-account-name {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.7rem 0.15rem;
+}
+
+.dropdown-menu .dropdown-item i {
+  width: 1.1rem;
+  margin-right: 0.5rem;
+  opacity: 0.75;
+  text-align: center;
+}
+
+.dropdown-divider {
+  border-color: var(--pb-glass-border);
+  opacity: 1;
+  margin: 0.3rem 0.15rem;
+}
+
+/* Scrolled: page content now passes underneath, so the tint firms up for
+   legibility. Toggled by pbctf-ui.js. */
+.navbar.pb-nav-scrolled.bg-dark,
+.navbar.pb-nav-scrolled.navbar-dark {
+  background-color: rgba(8, 12, 10, 0.52) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 8px 26px rgba(0, 0, 0, 0.44);
+}
+
+.navbar.pb-nav-scrolled.bg-dark:hover,
+.navbar.pb-nav-scrolled.navbar-dark:hover {
+  background-color: rgba(10, 15, 12, 0.58) !important;
+}
+
+/* the effect is decoration; never let it be the reason motion-sensitive users
+   see the bar move */
+@media (prefers-reduced-motion: reduce) {
+  .navbar.bg-dark,
+  .navbar.navbar-dark {
+    transition: none;
+  }
+  .navbar.bg-dark:hover,
+  .navbar.navbar-dark:hover,
+  .navbar.bg-dark:focus-within,
+  .navbar.navbar-dark:focus-within {
+    --bs-navbar-padding-y: 0.22rem;
+  }
 }
 
 .navbar-dark {
@@ -101,12 +270,284 @@ pre {
   --bs-navbar-brand-hover-color: var(--pb-green);
 }
 
-.navbar .nav-link {
-  transition: color 0.15s ease;
+/* content clears the floating bar, including its expanded hover height */
+main {
+  padding-top: 5rem !important;
 }
 
+/* nav items get a soft glass pill on hover/active — tactile, not loud */
+.navbar .nav-link {
+  border-radius: 11px;
+  padding-left: 0.7rem !important;
+  padding-right: 0.7rem !important;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.navbar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+.navbar .nav-link.active {
+  background-color: rgba(55, 255, 0, 0.09);
+}
+
+/* a small, confident mark reads better in a slim bar than a large one.
+   Dimensions are fixed rather than auto so the mark reserves its exact box
+   before the image decodes — no reflow on page load. */
 .navbar-brand img {
   display: block;
+  height: 17px;
+  width: 90px;
+}
+
+.navbar-brand {
+  padding: 0.25rem 0.55rem;
+  margin-right: 0.9rem;
+  opacity: 0.95;
+  transition: opacity 0.16s ease;
+}
+
+.navbar-brand:hover {
+  opacity: 1;
+}
+
+/* unread count sits on the bell once labels collapse to icons */
+.navbar .nav-icon {
+  position: relative;
+  display: inline-block;
+}
+
+.navbar .nav-icon .nav-badge {
+  position: absolute;
+  top: -0.35em;
+  right: -0.6em;
+  font-size: 0.62rem;
+  line-height: 1;
+  padding: 0.22em 0.42em;
+  box-shadow: 0 0 0 2px rgba(10, 14, 12, 0.55);
+}
+
+.navbar-toggler {
+  border: none;
+  border-radius: 10px;
+}
+
+/* the browser's default focus ring is blue, which reads as a foreign element in
+   this palette — keep keyboard focus obvious but on-brand */
+.navbar-toggler:focus,
+.navbar .nav-link:focus-visible,
+.navbar .dropdown-toggle:focus-visible,
+.navbar-brand:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(55, 255, 0, 0.28);
+}
+
+.navbar .dropdown-toggle:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* opaque fallback so the header never becomes unreadable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar.bg-dark,
+  .navbar.navbar-dark {
+    background: rgba(10, 14, 12, 0.94) !important;
+  }
+}
+
+/* Landing hero
+--------------------------------------------------
+   Standard hero order: identity -> what it is -> primary action -> fine print,
+   with social links demoted below the fold of attention. The content sits on a
+   glass panel because the dusk field is at its busiest exactly where the copy
+   lands, and unprotected text over it was hard to read. */
+.pb-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.75rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 1rem 3.5rem;
+  min-height: calc(100vh - 12rem);
+  justify-content: center;
+}
+
+.pb-hero-panel {
+  width: 100%;
+  max-width: 40rem;
+  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem);
+  text-align: center;
+  background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.05),
+      rgba(255, 255, 255, 0.012) 45%,
+      rgba(0, 0, 0, 0.05)
+    ),
+    rgba(11, 16, 13, 0.5);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid var(--pb-glass-border);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+.pb-hero-mark {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* the one line that says what this is — sized as a subhead, not a heading */
+.pb-hero-tagline {
+  margin: 1.75rem auto 0;
+  max-width: 26rem;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  line-height: 1.5;
+  color: var(--pb-text);
+}
+
+.pb-hero-tagline a {
+  color: var(--pb-green);
+  font-weight: 600;
+}
+
+/* one dominant action, one quiet alternative — the old version made both of
+   these plain text links, which left the page without a primary action */
+.pb-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.pb-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 9.5rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 13px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none !important;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.pb-hero-btn-primary {
+  background: var(--pb-green);
+  color: var(--pb-dark) !important;
+  border-color: var(--pb-green);
+  box-shadow: 0 8px 24px rgba(55, 255, 0, 0.18);
+}
+
+.pb-hero-btn-primary:hover {
+  background: var(--pb-green-dim);
+  border-color: var(--pb-green-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(55, 255, 0, 0.26);
+}
+
+.pb-hero-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff !important;
+  border-color: var(--pb-glass-border);
+}
+
+.pb-hero-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.pb-hero-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(55, 255, 0, 0.35);
+}
+
+.pb-hero-terms {
+  margin: 1.5rem 0 0;
+  font-size: 0.82rem;
+  color: var(--pb-muted);
+}
+
+.pb-hero-terms a {
+  color: var(--pb-muted);
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+.pb-hero-terms a:hover {
+  color: var(--pb-green);
+}
+
+/* Socials are wayfinding, not the point of the page: below the panel, smaller,
+   muted until hovered. */
+.pb-hero-social {
+  text-align: center;
+}
+
+.pb-hero-social-label {
+  margin: 0 0 1rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--pb-muted);
+}
+
+.pb-hero-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.pb-hero-social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 11px;
+  color: var(--pb-muted) !important;
+  font-size: 0.86rem;
+  text-decoration: none !important;
+  border: 1px solid transparent;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.pb-hero-social-links a:hover {
+  color: var(--pb-green) !important;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--pb-glass-border);
+}
+
+.pb-hero-social-links i {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 480px) {
+  /* labels would wrap to two lines per item on narrow phones */
+  .pb-hero-social-links span {
+    display: none;
+  }
+  .pb-hero-social-links a {
+    padding: 0.6rem 0.75rem;
+  }
+  .pb-hero-social-links i {
+    font-size: 1.2rem;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pb-hero-panel {
+    background: rgba(11, 16, 13, 0.92);
+  }
 }
 
 /* Jumbotron
@@ -195,20 +636,47 @@ pre {
 
 /* Forms
 -------------------------------------------------- */
+/* inputs are glass too — a faint white wash gives them presence on a dark page
+   without turning into opaque slabs */
 .form-control,
-.form-select {
-  background-color: var(--pb-surface);
-  border-color: var(--pb-border);
+.form-select,
+textarea.form-control {
+  background-color: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  border-color: var(--pb-glass-border);
   color: #ffffff;
-  border-radius: 4px;
+  border-radius: 11px;
+  box-shadow: var(--pb-glass-rim);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.form-control:hover:not(:focus),
+.form-select:hover:not(:focus) {
+  background-color: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .form-control:focus,
 .form-select:focus {
-  background-color: var(--pb-surface);
+  background-color: rgba(255, 255, 255, 0.075);
   border-color: var(--pb-green);
   color: #ffffff;
-  box-shadow: 0 0 0 0.15rem rgba(55, 255, 0, 0.2);
+  box-shadow: 0 0 0 0.18rem rgba(55, 255, 0, 0.18), var(--pb-glass-rim);
+}
+
+.input-group-text {
+  background-color: rgba(255, 255, 255, 0.045);
+  border-color: var(--pb-glass-border);
+  color: var(--pb-text);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .form-control,
+  .form-select,
+  textarea.form-control {
+    background-color: var(--pb-surface);
+  }
 }
 
 .form-control::placeholder {
@@ -263,6 +731,104 @@ pre {
   .modal-backdrop.show { background-color: rgba(0, 0, 0, 0.6); }
 }
 
+/* Confirm dialog (hint / solution unlock)
+--------------------------------------------------
+   Replaces the browser's native confirm(), which is unstyleable OS chrome.
+   Driven by pbctf-ui.js; falls back to confirm() if <dialog> is unsupported. */
+.pb-confirm {
+  border: 1px solid var(--pb-glass-border);
+  border-radius: 18px;
+  padding: 0;
+  max-width: min(26rem, calc(100vw - 2rem));
+  color: var(--pb-text);
+  background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.05),
+      rgba(255, 255, 255, 0.012) 45%,
+      rgba(0, 0, 0, 0.05)
+    ),
+    rgba(12, 18, 14, 0.72);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.pb-confirm::backdrop {
+  background: rgba(4, 7, 6, 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.pb-confirm-inner {
+  padding: 1.5rem 1.6rem 1.25rem;
+}
+
+.pb-confirm-title {
+  color: #ffffff;
+  font-weight: 600;
+  margin: 0 0 0.55rem;
+  letter-spacing: 0.2px;
+}
+
+.pb-confirm-body {
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 0.94rem;
+}
+
+/* the cost is the decision the player is actually making, so it leads */
+.pb-confirm-cost {
+  margin: 0.9rem 0 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--pb-green);
+  line-height: 1;
+}
+
+.pb-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.pb-confirm-btn {
+  border: 1px solid var(--pb-glass-border);
+  border-radius: 11px;
+  padding: 0.5rem 1.05rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--pb-text);
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.pb-confirm-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.pb-confirm-ok {
+  background: var(--pb-green);
+  border-color: var(--pb-green);
+  color: var(--pb-dark);
+}
+
+.pb-confirm-ok:hover {
+  background: var(--pb-green-dim);
+  border-color: var(--pb-green-dim);
+  color: var(--pb-dark);
+}
+
+.pb-confirm-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(55, 255, 0, 0.3);
+}
+
 /* Toast (notifications) — plain glass panel */
 .toast {
   --bs-toast-bg: rgba(12, 18, 14, 0.66);
@@ -282,20 +848,69 @@ pre {
   font-weight: 600;
 }
 
+/* Dropdown — glass panel. Kept a fairly firm tint on purpose: this menu holds
+   25 language names and hangs past the navbar, so legibility wins over
+   transparency. */
 .dropdown-menu {
-  --bs-dropdown-bg: var(--pb-card);
-  --bs-dropdown-border-color: var(--pb-border);
+  --bs-dropdown-bg: rgba(12, 18, 14, 0.82);
+  --bs-dropdown-border-color: var(--pb-glass-border);
   --bs-dropdown-color: var(--pb-text);
   --bs-dropdown-link-color: var(--pb-text);
-  --bs-dropdown-link-hover-color: var(--pb-green);
-  --bs-dropdown-link-hover-bg: var(--pb-surface);
-  --bs-dropdown-link-active-color: var(--pb-dark);
-  --bs-dropdown-link-active-bg: var(--pb-green);
+  --bs-dropdown-link-hover-color: #ffffff;
+  --bs-dropdown-link-hover-bg: rgba(255, 255, 255, 0.07);
+  --bs-dropdown-link-active-color: var(--pb-green);
+  --bs-dropdown-link-active-bg: rgba(55, 255, 0, 0.1);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-radius: 16px;
+  padding: 0.4rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), var(--pb-glass-rim);
+  /* a 25-item list must not run off the viewport */
+  max-height: min(70vh, 30rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.dropdown-item.bg-primary {
-  background-color: var(--pb-green) !important;
-  color: var(--pb-dark) !important;
+.dropdown-item {
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+/* CTFd marks the current language with .bg-primary.text-white, which reads as a
+   solid neon slab. Same subtle green pill as the active nav item instead. */
+.dropdown-item.bg-primary,
+.dropdown-item.bg-primary.text-white {
+  background-color: rgba(55, 255, 0, 0.1) !important;
+  color: var(--pb-green) !important;
+  font-weight: 600;
+}
+
+.dropdown-item.bg-primary:hover,
+.dropdown-item.bg-primary.text-white:hover {
+  background-color: rgba(55, 255, 0, 0.16) !important;
+  color: var(--pb-green) !important;
+}
+
+/* slim scrollbar so the long list doesn't get a chunky native bar */
+.dropdown-menu::-webkit-scrollbar {
+  width: 8px;
+}
+.dropdown-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dropdown-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+}
+.dropdown-menu::-webkit-scrollbar-thumb:hover {
+  background: rgba(55, 255, 0, 0.4);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dropdown-menu {
+    --bs-dropdown-bg: var(--pb-card);
+  }
 }
 
 /* Tabs (challenge modal)
@@ -310,11 +925,32 @@ pre {
   --bs-nav-link-hover-color: var(--pb-text);
 }
 
+/* Settings-style pill nav. A solid neon slab for the active tab shouts over the
+   form it belongs to, so use the same restrained green glass pill as the navbar. */
 .nav-pills {
-  --bs-nav-pills-link-active-bg: var(--pb-green);
-  --bs-nav-pills-link-active-color: var(--pb-dark);
+  --bs-nav-pills-link-active-bg: rgba(55, 255, 0, 0.11);
+  --bs-nav-pills-link-active-color: var(--pb-green);
+  --bs-nav-pills-border-radius: 11px;
   --bs-nav-link-color: var(--pb-text);
-  --bs-nav-link-hover-color: var(--pb-green);
+  --bs-nav-link-hover-color: #ffffff;
+}
+
+.nav-pills .nav-link {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.nav-pills .nav-link:hover:not(.active) {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.nav-pills .nav-link.active {
+  border-color: rgba(55, 255, 0, 0.34);
+  font-weight: 600;
+  -webkit-backdrop-filter: var(--pb-glass-blur);
+  backdrop-filter: var(--pb-glass-blur);
+  box-shadow: var(--pb-glass-rim);
 }
 
 /* Tables
@@ -399,6 +1035,14 @@ pre {
 
 /* Alerts, badges, pagination, misc
 -------------------------------------------------- */
+/* alerts are glass panels too, so notices sit on the page rather than blocking it */
+.alert {
+  border-radius: 14px;
+  -webkit-backdrop-filter: var(--pb-glass-blur);
+  backdrop-filter: var(--pb-glass-blur);
+  box-shadow: var(--pb-glass-shadow), var(--pb-glass-rim);
+}
+
 .alert-success {
   --bs-alert-bg: rgba(55, 255, 0, 0.1);
   --bs-alert-border-color: rgba(55, 255, 0, 0.4);
@@ -413,9 +1057,16 @@ pre {
 
 .alert-info,
 .alert-warning {
-  --bs-alert-bg: var(--pb-surface);
-  --bs-alert-border-color: var(--pb-border);
+  --bs-alert-bg: var(--pb-glass-bg);
+  --bs-alert-border-color: var(--pb-glass-border);
   --bs-alert-color: var(--pb-text);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .alert-info,
+  .alert-warning {
+    --bs-alert-bg: var(--pb-surface);
+  }
 }
 
 .badge.bg-info,

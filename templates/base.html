@@ -44,7 +44,7 @@
   {{ Configs.theme_header }}
 </head>
 <body>
-<div id="pb-bg" aria-hidden="true"><canvas id="pb-canvas"></canvas></div>
+<div id="pb-bg" aria-hidden="true"><canvas id="pb-a"></canvas><canvas id="pb-b"></canvas></div>
 {% include "components/navbar.html" %}
 
 <main role="main">
@@ -70,6 +70,7 @@
 {% include "components/notifications.html" %}
 
 <script defer src="{{ url_for('views.themes', path='js/pbctf-bg.js') }}"></script>
+<script defer src="{{ url_for('views.themes', path='js/pbctf-ui.js') }}"></script>
 
 {% block scripts %}
   {{ Assets.js("assets/js/page.js") }}
