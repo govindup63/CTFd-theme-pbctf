@@ -116,39 +116,67 @@
             </li>
           {% endif %}
 
-          <li class="nav-item">
+          {# Desktop: Profile / Settings / Logout are account actions used once or
+             twice an event, so they group under a single account control instead
+             of sitting in the bar as three equal-weight glyphs. Grouped by
+             meaning, always present — not hidden behind a hover. #}
+          <li class="nav-item dropdown pb-account d-none d-md-block">
+            <button
+                class="nav-link dropdown-toggle" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="{% trans %}Account{% endtrans %}"
+            >
+              <i class="fas fa-user-circle"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% if User.name %}
+                <li class="dropdown-header pb-account-name">{{ User.name }}</li>
+                <li><hr class="dropdown-divider"></li>
+              {% endif %}
+              <li>
+                <a class="dropdown-item" href="{{ url_for('users.private') }}">
+                  <i class="fas fa-user-circle"></i>{% trans %}Profile{% endtrans %}
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{{ url_for('views.settings') }}">
+                  <i class="fas fa-cogs"></i>{% trans %}Settings{% endtrans %}
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                  <i class="fas fa-sign-out-alt"></i>{% trans %}Logout{% endtrans %}
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          {# Mobile keeps the flat list: the collapse menu has vertical room, and
+             a flat list beats a nested menu on a small screen. #}
+          <li class="nav-item d-md-none">
             <a class="nav-link{{ nav_active(url_for('users.private')) }}" href="{{ url_for('users.private') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Profile{% endtrans %}">
-                <i class="fas fa-user-circle d-none d-md-inline"></i>
-              </span>
-              <span class="d-sm-inline d-md-none">
+              <span>
                 <i class="fas fa-user-circle pe-1"></i>
                 {% trans %}Profile{% endtrans %}
               </span>
             </a>
           </li>
 
-          <li class="nav-item pb-secondary">
+          <li class="nav-item d-md-none">
             <a class="nav-link{{ nav_active(url_for('views.settings')) }}" href="{{ url_for('views.settings') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Settings{% endtrans %}">
-                <i class="fas fa-cogs d-none d-md-inline"></i>
-              </span>
-              <span class="d-sm-inline d-md-none">
+              <span>
                 <i class="fas fa-cogs pe-1"></i>
                 {% trans %}Settings{% endtrans %}
               </span>
             </a>
           </li>
 
-          <li class="nav-item pb-secondary">
+          <li class="nav-item d-md-none">
             <a class="nav-link" href="{{ url_for('auth.logout') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Logout{% endtrans %}">
-                <i class="fas fa-sign-out-alt d-none d-md-inline"></i>
-              </span>
-              <span class="d-sm-inline d-md-none">
-                <i class="fas fa-sign-out-alt pe-1"></i><span class="d-lg-none">
-                  {% trans %}Logout{% endtrans %}
-                </span>
+              <span>
+                <i class="fas fa-sign-out-alt pe-1"></i>
+                {% trans %}Logout{% endtrans %}
               </span>
             </a>
           </li>
@@ -181,7 +209,7 @@
           </li>
         {% endif %}
 
-        <li class="nav-item dropdown pb-secondary">
+        <li class="nav-item dropdown">
           <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fas fa-language d-none d-md-inline"></i>
             <span class="d-sm-inline d-md-none">
@@ -201,12 +229,6 @@
               {%- endfor %}
             </ul>
           </form>
-        </li>
-
-        {# Signals that the trailing controls are collapsed. Decorative only:
-           the controls themselves stay reachable by tab/touch. #}
-        <li class="nav-item pb-more d-none d-md-block" aria-hidden="true">
-          <span class="pb-more-dots"><i></i><i></i><i></i></span>
         </li>
 
       </ul>
