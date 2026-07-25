@@ -1,12 +1,16 @@
 <!-- PBCTF 5.0 landing page.
 Paste into: Admin Panel > Pages > index, and set the page Format to "HTML".
-Lines are deliberately not indented: in Markdown format any line indented 4+
-spaces renders as a code block instead of markup.
-Styling lives in the theme (.pb-hero-* in pbctf.css). -->
+Lines are deliberately not indented: with Format set to Markdown, any line
+indented 4+ spaces renders as a code block instead of markup.
+Styling lives in the theme (.pb-hero-* in pbctf.css). The countdown and spec
+strip are filled in by pbctf-ui.js from CTFd's own start/end/user-mode config —
+leave them empty here. The countdown removes itself if no dates are set. -->
 <section class="pb-hero">
 <div class="pb-hero-panel">
 <img class="pb-hero-mark" src="/themes/pbctf/static/img/hero.png" alt="PBCTF 5.0" width="784" height="340" />
-<p class="pb-hero-tagline">A Capture the Flag competition by <a href="https://www.pointblank.club" target="_blank" rel="noopener">Point Blank</a></p>
+<p class="pb-hero-cmd">A Capture the Flag competition by <a href="https://www.pointblank.club" target="_blank" rel="noopener">Point Blank</a><i class="pb-hero-caret"></i></p>
+<div class="pb-countdown" id="pb-countdown" hidden><p class="pb-countdown-label">Starts in</p><div class="pb-countdown-clock"></div></div>
+<div class="pb-spec" id="pb-spec" hidden></div>
 <div class="pb-hero-actions">
 <a class="pb-hero-btn pb-hero-btn-primary" href="/register">Register</a>
 <a class="pb-hero-btn pb-hero-btn-ghost" href="/login">Log in</a>

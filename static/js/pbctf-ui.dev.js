@@ -220,9 +220,150 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initNav);
-  } else {
+  /* ---------------------------------------------------------------------
+     Landing hero: live countdown and event spec.
+
+     Every value comes from CTFd's own config, already exposed on window.init
+     by base.html — nothing here is invented. If the organisers haven't set
+     start/end dates the countdown removes itself rather than showing zeros.
+     --------------------------------------------------------------------- */
+  function initHero() {
+    var root = document.getElementById("pb-countdown");
+    var spec = document.getElementById("pb-spec");
+    if (!root && !spec) return;
+
+    var cfg = window.init || {};
+    var start = cfg.start ? Number(cfg.start) * 1000 : null;
+    var end = cfg.end ? Number(cfg.end) * 1000 : null;
+    if (start && !isFinite(start)) start = null;
+    if (end && !isFinite(end)) end = null;
+
+    function pad(n) {
+      return (n < 10 ? "0" : "") + n;
+    }
+
+    function phase() {
+      var now = Date.now();
+      if (start && now < start) return { key: "pre", target: start, label: "Starts in" };
+      if (end && now < end) return { key: "live", target: end, label: "Ends in" };
+      if (end && now >= end) return { key: "over", target: null, label: "Competition ended" };
+      if (start && now >= start) return { key: "live", target: null, label: "Underway" };
+      return { key: "none", target: null, label: null };
+    }
+
+    /* --- spec strip ------------------------------------------------------ */
+    if (spec) {
+      var p = phase();
+      var statusText =
+        p.key === "pre"
+          ? "Registration open"
+          : p.key === "live"
+          ? "Live now"
+          : p.key === "over"
+          ? "Ended"
+          : "Registration open";
+
+      var rows = [
+        { label: "Status", value: statusText, live: p.key === "live" },
+      ];
+
+      if (start) {
+        rows.push({
+          label: "Starts",
+          value: new Date(start).toLocaleString(undefined, {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        });
+      }
+
+      if (cfg.userMode) {
+        rows.push({ label: "Mode", value: cfg.userMode === "teams" ? "Teams" : "Solo" });
+      }
+
+      spec.innerHTML = rows
+        .map(function (r) {
+          return (
+            '<div class="pb-spec-item"><span>' +
+            r.label +
+            '</span><b class="' +
+            (r.live ? "is-live" : "") +
+            '">' +
+            r.value +
+            "</b></div>"
+          );
+        })
+        .join("");
+      spec.hidden = false;
+    }
+
+    /* --- countdown ------------------------------------------------------- */
+    if (!root) return;
+
+    var p0 = phase();
+    if (!p0.target) {
+      root.remove();
+      return;
+    }
+
+    var labelEl = root.querySelector(".pb-countdown-label");
+    var clockEl = root.querySelector(".pb-countdown-clock");
+    var UNITS = [
+      ["Days", 86400000],
+      ["Hrs", 3600000],
+      ["Min", 60000],
+      ["Sec", 1000],
+    ];
+
+    clockEl.innerHTML = UNITS.map(function (u, i) {
+      return (
+        (i ? '<div class="pb-countdown-sep">:</div>' : "") +
+        '<div class="pb-countdown-unit"><b data-u="' +
+        u[0] +
+        '">--</b><span>' +
+        u[0].toUpperCase() +
+        "</span></div>"
+      );
+    }).join("");
+
+    var cells = {};
+    UNITS.forEach(function (u) {
+      cells[u[0]] = clockEl.querySelector('[data-u="' + u[0] + '"]');
+    });
+
+    var timer = null;
+    function tick() {
+      var cur = phase();
+      if (!cur.target) {
+        labelEl.textContent = cur.label || "";
+        clockEl.hidden = true;
+        if (timer) clearInterval(timer);
+        return;
+      }
+      labelEl.textContent = cur.label;
+      var remaining = Math.max(0, cur.target - Date.now());
+      UNITS.forEach(function (u) {
+        var v = Math.floor(remaining / u[1]);
+        remaining -= v * u[1];
+        cells[u[0]].textContent = pad(v);
+      });
+    }
+
+    tick();
+    root.hidden = false;
+    timer = setInterval(tick, 1000);
+  }
+
+  function boot() {
     initNav();
+    initHero();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
