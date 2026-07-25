@@ -1,64 +1,78 @@
-/* PBCTF 5.0 — animated dithered background (landing page).
-   Companion to pbctf-bg.js. Loaded only on the index route via base.html. */
+/* PBCTF 5.0 — dithered dusk background (dual-canvas with bloom).
+   Companion to pbctf-bg.js. Adapted for the forked theme: the canvas sits at
+   z-index:-1 behind a transparent body so the glass cards' backdrop-filter can
+   sample the field (a z-index:1 content lift isolates the backdrop and kills
+   the frost). */
 
 :root {
-  --pb-bg:   #060a09;   /* near-black, faint green cast */
-  --pb-glow: #39ff14;   /* PBCTF phosphor green         */
-  --pb-cell: 10px;      /* LED pixel size               */
+  --pb-void: #03040a;   /* base: indigo-black, never pure black */
+  --pb-glow: #39ff14;   /* brand phosphor — logo and links only  */
+  --pb-cell: 10px;      /* LED pixel size                        */
+  --pb-field-opacity: 0.26;   /* overall dusk intensity — lower = subtler */
+  --pb-bloom-opacity: 0.16;
 }
 
-/* The canvas sits behind everything, and never eats clicks. z-index:-1
-   (behind body content, above the html root background) is what lets the
-   glass cards' backdrop-filter actually sample the field: content stays in
-   the root stacking context instead of being isolated by a z-index:1 layer. */
 #pb-bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -1;                    /* behind body content; lets glass frost it */
   pointer-events: none;
   overflow: hidden;
-  background: var(--pb-bg);
+  isolation: isolate;             /* keeps the bloom's blend local */
+  background: var(--pb-void);
 }
-#pb-bg canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
+#pb-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* sharp layer — dimmed so the dusk reads as a quiet backdrop, not a poster */
+#pb-a { image-rendering: pixelated; image-rendering: -moz-crisp-edges; opacity: var(--pb-field-opacity); }
+
+/* bloom: the same frame at cell resolution, smoothly upscaled, blurred, screened
+   back on. This is what makes the lit pixels read as *light* instead of squares. */
+#pb-b {
+  image-rendering: auto;
+  filter: blur(9px);
+  mix-blend-mode: screen;
+  opacity: var(--pb-bloom-opacity);
 }
 
-/* LED grid gaps + vignette + scanlines: cheap CSS, no JS cost */
+/* LED gaps, scanlines, hero scrim, vignette. Layers listed first paint on top.
+   Every scrim is tinted --pb-void, not black, so it dims without desaturating. */
 #pb-bg::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(to right,  var(--pb-bg) 0 1px, transparent 1px var(--pb-cell)),
-    repeating-linear-gradient(to bottom, var(--pb-bg) 0 1px, transparent 1px var(--pb-cell)),
-    repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 1px, transparent 1px 3px),
-    radial-gradient(54% 48% at 50% 42%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.34) 58%, transparent 100%),
-    radial-gradient(120% 90% at 50% 45%, transparent 34%, rgba(0,0,0,.62) 100%);
+    repeating-linear-gradient(to right,  var(--pb-void) 0 1px, transparent 1px var(--pb-cell)),
+    repeating-linear-gradient(to bottom, var(--pb-void) 0 1px, transparent 1px var(--pb-cell)),
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px),
+    radial-gradient(58% 44% at 50% 40%, rgba(3,4,10,.62) 0%, rgba(3,4,10,.30) 58%, transparent 100%),
+    radial-gradient(130% 100% at 50% 45%, transparent 42%, rgba(3,4,10,.72) 100%);
 }
 
-/* Dark base on the root element; body must stay transparent so the
-   z-index:-1 canvas shows through it (an opaque body would hide it). */
-html { background: var(--pb-bg) !important; }
+/* Dark base on the root; body must stay transparent so the z-index:-1 canvas
+   shows through it (an opaque body would hide it). */
+html { background: var(--pb-void) !important; }
 body { background: transparent !important; }
 
-.navbar, nav.navbar, #navbar {
-  background: rgba(6,10,9,.62) !important;
-  backdrop-filter: blur(10px) saturate(120%);
-  -webkit-backdrop-filter: blur(10px) saturate(120%);
-  border-bottom: 1px solid rgba(57,255,20,.14) !important;
-}
-main, .jumbotron, .container, footer, .footer {
-  background: transparent !important;
+/* Navbar chrome intentionally lives only in pbctf.css (Liquid Glass block).
+   Declaring .navbar backgrounds here as well means `.navbar.bg-dark` there
+   outranks `.navbar` here and the two silently fight over opacity. */
+main, .jumbotron, .container { background: transparent !important; }
+
+/* the meadow is brightest at the very bottom, so the footer gets a plinth
+   instead of us dimming the one part of the frame that carries the colour */
+footer, .footer {
+  background: linear-gradient(to top, rgba(3,4,10,.94), rgba(3,4,10,.55)) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
-/* the hero text needs to survive on top of a moving field */
 main h1, main h3, main h4, .jumbotron h1, .jumbotron h3, .jumbotron h4 {
-  text-shadow: 0 2px 24px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.9);
+  text-shadow: 0 2px 26px rgba(3,4,10,.9), 0 0 3px rgba(3,4,10,.95);
 }
 
-@media (max-width: 768px) { :root { --pb-cell: 12px; } }
-@media (prefers-reduced-motion: reduce) { #pb-bg canvas { opacity: .8; } }
+@media (max-width: 768px) {
+  :root { --pb-cell: 12px; }
+  #pb-b { filter: blur(7px); }
+}
+@media (prefers-reduced-motion: reduce) { #pb-bg canvas { opacity: calc(var(--pb-field-opacity) * 0.9); } }
