@@ -321,9 +321,40 @@
     timer = setInterval(tick, 1000);
   }
 
+  /* ---------------------------------------------------------------------
+     Copy guard for challenge prose.
+
+     CSS user-select handles the mouse; this catches select-all + copy, which
+     some engines still honour on unselectable nodes. Delegated from document
+     because challenge bodies are injected into the modal at open time.
+
+     Same scoping rule as the CSS: prose is blocked, but code, commands, links
+     and connection info are explicitly allowed through — players need those.
+     --------------------------------------------------------------------- */
+  function initCopyGuard() {
+    var ALLOW = "code, pre, kbd, samp, a, .challenge-connection-info";
+
+    document.addEventListener("copy", function (e) {
+      var sel = window.getSelection && window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+
+      var node = sel.anchorNode;
+      var el = node && (node.nodeType === 1 ? node : node.parentElement);
+      if (!el || !el.closest) return;
+
+      /* only ever interfere inside a challenge description */
+      if (!el.closest(".challenge-desc")) return;
+      /* ...and never inside something worth copying */
+      if (el.closest(ALLOW)) return;
+
+      e.preventDefault();
+    });
+  }
+
   function boot() {
     initNav();
     initHero();
+    initCopyGuard();
   }
 
   if (document.readyState === "loading") {

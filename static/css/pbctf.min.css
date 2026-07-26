@@ -1201,6 +1201,43 @@ textarea.form-control {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
+/* Copy protection on challenge prose
+--------------------------------------------------
+   Raises friction against bulk-pasting a challenge into an LLM or a group
+   chat. It is a speed bump, not a control — devtools, view-source, the API
+   and OCR all still work, and nothing client-side can change that.
+
+   Critically this is scoped to the prose only. Connection strings, commands,
+   code blocks and links stay selectable, because players legitimately need to
+   copy `nc host port`, file URLs and the like. Blocking those would break the
+   event, not protect it. */
+.challenge-desc {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* the allowlist: anything a player has a real reason to copy */
+.challenge-desc code,
+.challenge-desc pre,
+.challenge-desc kbd,
+.challenge-desc samp,
+.challenge-desc a,
+.challenge-connection-info,
+.challenge-connection-info * {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* make it discoverable that code is the copyable part */
+.challenge-desc code,
+.challenge-desc pre {
+  cursor: text;
+}
+
 /* Alerts, badges, pagination, misc
 -------------------------------------------------- */
 /* alerts are glass panels too, so notices sit on the page rather than blocking it */
